@@ -1175,6 +1175,40 @@ class CDS:
 
     # by HH ####################################################################
 
+    def cash_flows_by_HH(self, value_dt: Date, issuer_curve: CDSCurve):
+        """Calculate cash flows with the following infromations:
+        date,
+        Flow or amount,
+        Discount factor, DF,
+        Survival probability, Surv_prob
+        for each period"""
+        num_flows = len(self.payment_dts)
+        cash_flows = []
+
+        for it in range(num_flows):
+            dt = self.payment_dts[it]
+            # if the payment date is after the valuation date, we add the cash flow information to the array
+            if dt > value_dt:
+                # fluxo financeiro
+                flow = self.flows[it]
+                # discoun factor
+                z = issuer_curve.df(dt)
+                # survival probability
+                q = issuer_curve.survival_prob(dt)
+                cash_flows.append((dt.datetime(), flow, z, q))
+
+        return np.rec.fromrecords(
+            cash_flows,
+            dtype=[
+                ("payment_dt", object),
+                ("flow", np.float64),
+                ("df", np.float64),
+                ("survival_prob", np.float64),
+            ],
+        )
+
+    # by HH ####################################################################
+
     def print_payments_by_HH(
         self, value_dt: Date, issuer_curve: CDSCurve, full_flow: bool = False
     ):
@@ -1194,7 +1228,7 @@ class CDS:
             if full_flow or dt > value_dt:
                 # fracao de ano
                 acc_factor = self.accrual_factors[it]
-                # fluxo financeiro?
+                # fluxo financeiro
                 flow = self.flows[it]
                 # discoun factor
                 z = issuer_curve.df(dt)

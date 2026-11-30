@@ -449,8 +449,8 @@ def cds_single_name():
         running_cpn=running_coupon,
         notional=notional,
         long_protect=long_protection,
-        # freq_type=freq_type,
-        freq_type=FrequencyTypes(int(aba_cashflow_CDS.range((7, coluna)).value)),
+        freq_type=freq_type,
+        # freq_type=FrequencyTypes(int(aba_cashflow_CDS.range((7, coluna)).value)),
         accrual_dc_type=DayCountTypes.ACT_360,
         prev_coupon_dt=accrual_start_date,
     )
@@ -462,6 +462,15 @@ def cds_single_name():
         setp_in_date, issuer_curve, full_flow=True
     ):
         linha_debug = ut.print_debug("debug", linha_debug, dados, verbal_debug)
+
+    # coloca na planilha o flxuo de caixa do CDS
+    for i, payment in enumerate(
+        cds_contract.cash_flows_by_HH(setp_in_date, issuer_curve)
+    ):
+        aba_cashflow_CDS.range((220 + i, coluna)).value = payment.payment_dt
+        aba_cashflow_CDS.range((220 + i, coluna + 1)).value = payment.flow
+        aba_cashflow_CDS.range((220 + i, coluna + 2)).value = payment.df
+        aba_cashflow_CDS.range((220 + i, coluna + 3)).value = payment.survival_prob
 
     """Calcula o premio do CDS e outros dados"""
     # up-front cash settlement

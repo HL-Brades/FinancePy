@@ -1,5 +1,8 @@
 # Copyright (C) 2018, 2019, 2020 Dominic O'Kane
 
+import datetime as dt
+from types import SimpleNamespace
+
 from more_itertools import value_chain
 import numpy as np
 
@@ -14,6 +17,29 @@ from financepy.products.rates.ibor_deposit import IborDeposit
 from financepy.products.rates.ibor_swap import IborSwap
 from financepy.utils.global_vars import ONE_MILLION
 from financepy.products.credit.cds import CDS
+
+
+def test_cash_flows_by_HH_returns_named_datetime_records():
+    class IssuerCurve:
+        def df(self, payment_dt):
+            return 0.95
+
+        def survival_prob(self, payment_dt):
+            return 0.8
+
+    cds = SimpleNamespace(
+        payment_dts=[Date(1, 1, 2025), Date(1, 2, 2025)],
+        flows=[100.0, 200.0],
+    )
+
+    cash_flows = CDS.cash_flows_by_HH(cds, Date(15, 1, 2025), IssuerCurve())
+
+    assert len(cash_flows) == 1
+    payment = cash_flows[0]
+    assert payment.payment_dt == dt.datetime(2025, 2, 1)
+    assert payment.flow == 200.0
+    assert payment.df == 0.95
+    assert payment.survival_prob == 0.8
 
 
 def my_round(x):
