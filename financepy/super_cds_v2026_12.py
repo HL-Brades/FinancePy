@@ -285,7 +285,7 @@ def carrega_curva_mercado(linha_debug=1):
 # ==============================
 # Calcula um CDS single name
 # ==============================
-def cds_single_name(linha_debug=1):
+def cds_single_name(linha_debug: int = 1, market_CDS: bool = True) -> None:
     """Cria o contrato de CDS e calcula o premio do CDS"""
     # coloca o titulo no debug e inicializa variabel linha_debug
     linha_debug = ut.print_debug("debug", 1, "### Calculando o CDS ###")
@@ -340,12 +340,31 @@ def cds_single_name(linha_debug=1):
     # recovery rate
     recovery_rate = aba_cashflow_CDS["recovery_rate_CLN"].value
     # CDS Flat Spread negociado com o mercado - spread do CDS em percentual
-    cds_flat_spread = aba_cashflow_CDS["cds_flat_spread_CLN"].value / 10000
-    # coupons' frequency - take the integer part of the value in the cell and convert to FrequencyTypes
-    freq_type = FrequencyTypes(int(aba_cashflow_CDS["coupon_freq_type_CLN"].value))
+    if market_CDS:
+        cds_flat_spread = aba_cashflow_CDS["cds_flat_spread_CLN"].value / 10000
+    else:
+        cds_flat_spread = aba_cashflow_CDS["spread_embutido_CLN"].value / 10000
+
+    # CDS' coupon frequency
+    # take the integer part of the value in the cell and convert to FrequencyTypes
+    # OLD: freq_type = FrequencyTypes(int(aba_cashflow_CDS["coupon_freq_type_CLN"].value))
+    if market_CDS:
+        # pega o tipo de frequencia do CDS de mercado
+        freq_type = FrequencyTypes(int(aba_cashflow_CDS["coupon_freq_type_CLN"].value))
+    else:
+        # pega o tipo de frequencia do CDS embutido na CLN
+        freq_type = FrequencyTypes(int(aba_cashflow_CDS["coupon_freq_CLN"].value))
+
     # data do inicio do accrual do cupom atual
     if aba_cashflow_CDS["accrual_start_date_CLN"].value is None:
-        accrual_start_date = None
+        # se for o CDS de mercado, entao deixa funcao calcular automaticamente
+        if market_CDS:
+            accrual_start_date = None
+        # se nao for o CDS de mercado e nao tiver data de inicio de accrual, entao pega a data do step-in date
+        else:
+            accrual_start_date = from_datetime(
+                aba_cashflow_CDS["setp_in_date_CLN"].options(dates=dt.date).value
+            )
     else:
         accrual_start_date = from_datetime(
             aba_cashflow_CDS["accrual_start_date_CLN"].options(dates=dt.date).value
@@ -394,6 +413,14 @@ def cds_single_name(linha_debug=1):
     notional = aba_cashflow_CDS["notional_CLN"].value
     # long protection? sempre true e troca o sinal na planilha
     long_protection = True  # True = compra CDS, False = vende CDS
+    # CDS coupon frequency
+    if market_CDS:
+        # pega o tipo de frequencia do CDS de mercado
+        freq_type = FrequencyTypes(int(aba_cashflow_CDS["coupon_freq_type_CLN"].value))
+    else:
+        # pega o tipo de frequencia do CDS embutido na CLN
+        freq_type = FrequencyTypes(int(aba_cashflow_CDS["coupon_freq_CLN"].value))
+
     # contrato de CDS
     cds_contract = CDS(
         step_in_dt=setp_in_date,
@@ -401,8 +428,7 @@ def cds_single_name(linha_debug=1):
         running_cpn=running_coupon,
         notional=notional,
         long_protect=long_protection,
-        # freq_type=freq_type,
-        freq_type=FrequencyTypes(int(aba_cashflow_CDS["coupon_freq_CLN"].value)),
+        freq_type=freq_type,
         accrual_dc_type=DayCountTypes.ACT_360,
         prev_coupon_dt=accrual_start_date,
     )
@@ -416,60 +442,62 @@ def cds_single_name(linha_debug=1):
         linha_debug = ut.print_debug("debug", linha_debug, dados, verbal_debug)
 
     """Calcula o premio do CDS e outros dados"""
-    # up-front cash settlement
-    aba_cashflow_CDS["CDS_upfront_cash_CLN"].value = (
-        cds_contract.cash_settlement_amount(
+    if market_CDS:
+        # up-front cash settlement
+        aba_cashflow_CDS["CDS_upfront_cash_CLN"].value = (
+            cds_contract.cash_settlement_amount(
+                trade_date, settlement_date, issuer_curve, recovery_rate
+            )
+        )
+        # calcula os cash flows do CDS e coloca na planilha
+        cash_flows = cds_contract.cash_flows_by_HH(setp_in_date, issuer_curve)
+        aba_cashflow_CDS["dados_cds_inicio"].value = cash_flows.tolist()
+        # clean and dirty values on t0
+        # cds_value = cds_contract.value_by_HH(trade_date, issuer_curve, recovery_rate)
+        cds_value = cds_contract.value(trade_date, issuer_curve, recovery_rate)
+        # dirty value em t0
+        aba_cashflow_CDS["dirty_value_CLN"].value = cds_value[0]  # "dirty_pv"]
+        # clean value em t0
+        aba_cashflow_CDS["clean_value_CLN"].value = cds_value[1]  # "clean_pv"]
+        # accrual: dias e juros em cash
+        aba_cashflow_CDS["days_accrual_CLN"].value = cds_contract.accrued_days(
+            trade_date
+        )
+        aba_cashflow_CDS["accrued_interest_CLN"].value = cds_contract.accrued_interest(
+            trade_date
+        )
+        # premium leg em t0
+        # aba_cashflow_CDS.range((36, coluna)).value = cds_contract.premium_leg_pv_by_HH(
+        #    trade_date, issuer_curve, recovery_rate
+        # )
+        aba_cashflow_CDS["premium_leg_pv_CLN"].value = cds_contract.premium_leg_pv(
+            trade_date, issuer_curve, recovery_rate
+        )
+        # protection leg em t0
+        # aba_cashflow_CDS.range((37, coluna)).value = cds_contract.prot_leg_pv_by_HH(
+        #    trade_date, issuer_curve, recovery_rate
+        # )
+        aba_cashflow_CDS["protection_leg_pv_CLN"].value = cds_contract.prot_leg_pv(
+            trade_date, issuer_curve, recovery_rate
+        )
+        # upfront percentage em t0 (?)
+        aba_cashflow_CDS["upfront_perc_CLN"].value = cds_contract.upfront(
             trade_date, settlement_date, issuer_curve, recovery_rate
         )
-    )
-    # calcula os cash flows do CDS e coloca na planilha
-    cash_flows = cds_contract.cash_flows_by_HH(setp_in_date, issuer_curve)
-    aba_cashflow_CDS["dados_cds_inicio"].value = cash_flows.tolist()
-    # cds_value = cds_contract.value_by_HH(trade_date, issuer_curve, recovery_rate)
-    cds_value = cds_contract.value(trade_date, issuer_curve, recovery_rate)
-    # dirty value
-    aba_cashflow_CDS["dirty_value_CLN"].value = cds_value[0]  # "dirty_pv"]
-    # clean value
-    aba_cashflow_CDS["clean_value_CLN"].value = cds_value[1]  # "clean_pv"]
-    # accrual: dias e juros $
-    aba_cashflow_CDS["days_accrual_CLN"].value = cds_contract.accrued_days(trade_date)
-    aba_cashflow_CDS["accrued_interest_CLN"].value = cds_contract.accrued_interest(
-        trade_date
-    )
-    # premium leg
-    # aba_cashflow_CDS.range((36, coluna)).value = cds_contract.premium_leg_pv_by_HH(
-    #    trade_date, issuer_curve, recovery_rate
-    # )
-    aba_cashflow_CDS["premium_leg_pv_CLN"].value = cds_contract.premium_leg_pv(
-        trade_date, issuer_curve, recovery_rate
-    )
-    # protection leg
-    # aba_cashflow_CDS.range((37, coluna)).value = cds_contract.prot_leg_pv_by_HH(
-    #    trade_date, issuer_curve, recovery_rate
-    # )
-    aba_cashflow_CDS["protection_leg_pv_CLN"].value = cds_contract.prot_leg_pv(
-        trade_date, issuer_curve, recovery_rate
-    )
-
-    # Extras by HH
-    aba_cashflow_CDS["cash_settlement_amount_CLN"].value = (
-        cds_contract.cash_settlement_amount(
-            trade_date, settlement_date, issuer_curve, recovery_rate
+        # Extras by HH
+        aba_cashflow_CDS["B41"].value = cds_contract.premium_leg_pv_by_HH(
+            trade_date, issuer_curve, recovery_rate
         )
-    )
-    aba_cashflow_CDS["upfront_perc_CLN"].value = cds_contract.upfront(
-        trade_date, settlement_date, issuer_curve, recovery_rate
-    )
-
-    # dados temporarios
-    aba_cashflow_CDS["B41"].value = cds_contract.premium_leg_pv_by_HH(
-        trade_date, issuer_curve, recovery_rate
-    )
-    """ Tabela com os dados do CDS - para debug
-    linha_debug = ut.print_debug("debug", linha_debug, repr(cds_contract), verbal_debug)
-        for dados in cds_contract.print_payments_by_HH(setp_in_date, issuer_curve):
-            linha_debug = ut.print_debug("debug", linha_debug, dados, verbal_debug)
-    """
+        """ Tabela com os dados do CDS - para debug
+        linha_debug = ut.print_debug("debug", linha_debug, repr(cds_contract), verbal_debug)
+            for dados in cds_contract.print_payments_by_HH(setp_in_date, issuer_curve):
+                linha_debug = ut.print_debug("debug", linha_debug, dados, verbal_debug)
+        """
+    # caso sejam os dados da CLN embutida, mostra estes dados na planilha
+    else:
+        # calcula os cash flows do CDS e coloca na planilha
+        cash_flows = cds_contract.cash_flows_by_HH(setp_in_date, issuer_curve)
+        aba_cashflow_CDS["dados_cds_embutido_inicio"].value = cash_flows.tolist()
 
     # end
     linha_debug = ut.print_debug(
@@ -644,7 +672,7 @@ def procura_preco_cds() -> None:
     linha_debug += 1  # pula uma linha
 
     """calcula o premio do CDS de mercado"""
-    cds_single_name(linha_debug=linha_debug)
+    cds_single_name(linha_debug=linha_debug, market_CDS=True)
 
     # cria a variavel da planilha
     rc_book = xw.Book.caller()  # xw.Book(planilha)
@@ -672,7 +700,7 @@ def procura_preco_cds() -> None:
     # cria a variavel da tab da curva de juros OIS-ISDA
     aba_cashflow_CDS = rc_book.sheets[aba_cds]
     linha_debug = ut.print_debug(
-        "debug", linha_debug, f"aba_cashflow_CDS: {aba_cashflow_CDS} e coluna: {coluna}"
+        "debug", linha_debug, f"aba_cashflow_CDS: {aba_cashflow_CDS}"
     )
 
     """Calcula a curva do CDS embutido"""
@@ -700,11 +728,15 @@ def procura_preco_cds() -> None:
     long_protection = True  # True = compra CDS, False = vende CDS
     # recovery rate
     recovery_rate = aba_cashflow_CDS.range("recovery_rate_CLN").value
-    # coupons' frequency - take the integer part of the value in the cell and convert to FrequencyTypes
+    # Embeded CDS' coupon frequency
+    # take the integer part of the value in the cell and convert to FrequencyTypes
     freq_type_CLN = FrequencyTypes(int(aba_cashflow_CDS.range("coupon_freq_CLN").value))
     # data do inicio do accrual do cupom atual
     if aba_cashflow_CDS.range("accrual_start_date_CLN").value is None:
-        accrual_start_date = None
+        # nao tiver data de inicio de accrual, entao pega a data do step-in date
+        accrual_start_date = from_datetime(
+            aba_cashflow_CDS["setp_in_date_CLN"].options(dates=dt.date).value
+        )
     else:
         accrual_start_date = from_datetime(
             aba_cashflow_CDS.range("accrual_start_date_CLN")
@@ -787,6 +819,9 @@ def procura_preco_cds() -> None:
                 freq_type_CLN,
                 accrual_start_date,
             )
+            # retorna o cashflow do CDS embutido na CLN
+            cds_single_name(linha_debug=linha_debug, market_CDS=False)
+
         # nao achou nenhuma raiz
         else:
             # coloca a mensagem de erro
