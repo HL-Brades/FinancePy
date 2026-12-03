@@ -2,7 +2,7 @@
 # @author: Hernan Lobert
 # Created on oct/2023
 # updated on set/2026
-
+# ruff: noqa: N999
 
 """import the packages that we'll use"""
 

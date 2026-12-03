@@ -82,3 +82,6 @@ markers = [
     "regression: regression and golden-result tests",
     "validation: independent financial validation tests",
 ]
+
+[tool.mypy]
+mypy_path = "typings"

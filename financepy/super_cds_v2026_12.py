@@ -312,7 +312,6 @@ def cds_single_name(linha_debug: int = 1, market_CDS: bool = True) -> None:
         sys.exit(
             "A aba de cotacao nao foi definida. Favor definir a aba de cotacao na aba debug."
         )
-
     # cria a variavel da tab da curva de juros OIS-ISDA
     aba_cashflow_CDS = rc_book.sheets[aba_cds]
     linha_debug = ut.print_debug(
@@ -380,11 +379,12 @@ def cds_single_name(linha_debug: int = 1, market_CDS: bool = True) -> None:
     #    prev_coupon_dt=accrual_start_date,
     # )
     cds_unique = CDS(
-        setp_in_date,
-        from_datetime(
+        step_in_dt=setp_in_date,
+        maturity_dt_or_tenor=from_datetime(
             aba_cashflow_CDS["maturity_date_CDS_CLN"].options(dates=dt.date).value
         ),
-        cds_flat_spread,
+        running_cpn=cds_flat_spread,
+        long_protect=True,
         freq_type=freq_type,
         accrual_dc_type=DayCountTypes.ACT_360,
         prev_coupon_dt=accrual_start_date,

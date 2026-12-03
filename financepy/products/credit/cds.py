@@ -279,13 +279,43 @@ class CDS:
         # TODO: verificar se precisa ajustar para o caso bullet
         if self.freq_type == 111:  # FrequencyTypes.ZERO:
             # Calculate the PV of the premium for bullet CDS
-            dirty_pv, clean_pv = self.value_by_HH(
+            """dirty_pv, clean_pv = self.value_by_HH(
                 value_dt,
                 issuer_curve,
                 contract_recovery_rate,
                 pv01_method,
                 prot_method,
                 num_steps_per_year,
+            )"""
+
+            rpv01 = self.rpv01(value_dt, issuer_curve, pv01_method)
+            dirty_rpv01 = rpv01[DIRTY]
+            clean_rpv01 = rpv01[CLEAN]
+            # Calculate the PV of the protection leg of the CDS
+            prot_pv = self.prot_leg_pv(
+                value_dt,
+                issuer_curve,
+                contract_recovery_rate,
+                num_steps_per_year,
+                prot_method,
+            )
+            fwd_df = 1.0
+            # Sell/Buy protection
+            if self.long_protect:
+                omega = +1
+            else:
+                omega = -1
+            # Calculate the dirty PV of the CDS contract
+            dirty_pv = (
+                fwd_df
+                * omega
+                * (prot_pv - self.running_cpn * dirty_rpv01 * self.notional)
+            )
+            # Calculate theclean PV of the CDS contract
+            clean_pv = (
+                fwd_df
+                * omega
+                * (prot_pv - self.running_cpn * clean_rpv01 * self.notional)
             )
         # se nao for bullet CDS, entao calcula o PV do premium usando o metodo RPV01
         else:
@@ -303,26 +333,28 @@ class CDS:
                 num_steps_per_year,
                 prot_method,
             )
-
+            # TODO: make it more flexible to allow for different settlement dates
+            # For now, we assume that the settlement date is the same as the value date,
+            # so the discount factor is 1.0
             fwd_df = 1.0
-
+            # Sell/Buy protection
             if self.long_protect:
                 omega = +1
             else:
                 omega = -1
-
+            # Calculate the dirty PV of the CDS contract
             dirty_pv = (
                 fwd_df
                 * omega
                 * (prot_pv - self.running_cpn * dirty_rpv01 * self.notional)
             )
-
+            # Calculate theclean PV of the CDS contract
             clean_pv = (
                 fwd_df
                 * omega
                 * (prot_pv - self.running_cpn * clean_rpv01 * self.notional)
             )
-
+        # end
         return (dirty_pv, clean_pv)
 
     # by HH ###################################################################

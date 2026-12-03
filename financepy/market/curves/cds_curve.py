@@ -215,7 +215,7 @@ class CDSCurve:
         # for each CDS contract we calibrate the survival probability that makes the
         # clean PV of the CDS equal to zero and we append this to the survival
         for i in range(num_times):
-
+            # maturity of each CDS contract
             maturity_dt = self.cds_contracts[i].maturity_dt
 
             # arguments that hte function f will pass to the function cds.value to calibrate the
@@ -248,7 +248,9 @@ class CDSCurve:
                 raise FinError(
                     f"CDS calibration produced a non-finite PV at maturity {maturity_dt}."
                 )
-
+            # chceck that the minimmum and maximum CDS pv are not both zero and there signs are not the same.
+            # If they are then there is no root in the bracket and we cannot calibrate the survival
+            # probability for this CDS
             no_bracket = (
                 pv_lower != 0.0
                 and pv_upper != 0.0
@@ -268,7 +270,7 @@ class CDSCurve:
                 q_upper,
                 args=argtuple,
                 xtol=1e-12,
-                maxiter=50,
+                maxiter=150,
             )
             # set the survival probability for this CDS to the calibrated value
             self.set_last_q(q_star)
