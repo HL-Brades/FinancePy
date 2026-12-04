@@ -1,87 +1,97 @@
 [build-system]
-requires = ["setuptools>=77.0.0", "wheel"]
-build-backend = "setuptools.build_meta"
+    requires = ["setuptools>=77.0.0", "wheel"]
+    build-backend = "setuptools.build_meta"
 
 [project]
-name = "financepy"
-version = "1.1.2.4"
-readme = "README.md"
+    name = "financepy"
+    version = "1.1.2.4"
+    readme = "README.md"
 
-authors = [
-    {name = "Dominic O'Kane"},
-    {name = "Hernan Lobert"}
-]
+    authors = [
+        {name = "Dominic O'Kane"},
+        {name = "Hernan Lobert"}
+    ]
 
-license = "GPL-3.0-or-later"
+    license = "GPL-3.0-or-later"
 
-# Move keywords here
-keywords = ["FINANCE", "OPTIONS", "BONDS", "VALUATION", "DERIVATIVES"]
+    # Move keywords here
+    keywords = ["FINANCE", "OPTIONS", "BONDS", "VALUATION", "DERIVATIVES"]
 
-description = "A Finance Securities Valuation Library"
+    description = "A Finance Securities Valuation Library"
 
-# Python compatibility must match NumPy / SciPy reality
-requires-python = ">=3.13,<3.15"
+    # Python compatibility must match NumPy / SciPy reality
+    requires-python = ">=3.13,<3.15"
 
-classifiers = [
-    "Development Status :: 4 - Beta",
-    "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.14",
-    "Operating System :: OS Independent",
-]
+    classifiers = [
+        "Development Status :: 4 - Beta",
+        "Programming Language :: Python :: 3",
+        "Programming Language :: Python :: 3.14",
+        "Operating System :: OS Independent",
+    ]
 
-# 1. This is where your package list belongs
-dependencies = [
-    "numpy>=2.3.5,<=2.5.4", #2.5.4
-    "scipy>=1.16.3,<=1.18.1", #1.18.1
-    "pandas>=2.3.3,<=3.1.0", #3.1.0
-    "matplotlib>=3.10.6,<=3.11.2",
-    "numba>=0.67.0,<=0.68.0",
-    "cloudpickle>=3.1.2,<=3.2",
-    "xlwings>=0.37,<0.38",
-]
+    # 1. This is where your package list belongs
+    dependencies = [
+        "numpy>=2.3.5,<=2.5.4", #2.5.4
+        "scipy>=1.16.3,<=1.18.1", #1.18.1
+        "pandas>=2.3.3,<=3.1.0", #3.1.0
+        "matplotlib>=3.10.6,<=3.11.2",
+        "numba>=0.67.0,<=0.68.0",
+        "cloudpickle>=3.1.2,<=3.2",
+        "xlwings>=0.37,<0.38",
+    ]
 
 [project.optional-dependencies]
-dev = [
-    "ipython>=8.25,<9",
-    "mypy>=1.13,<2",
-    "typing-extensions>=4.12,<5",
-]
+    dev = [
+        "ipython>=8.25,<9",
+        "mypy>=1.13,<2",
+        "typing-extensions>=4.12,<5",
+    ]
 
-test = [
-    "pytest>=8,<10",
-    "pytest-benchmark>=5.2",
-    "more-itertools>=10,<11",
-]
+    test = [
+        "pytest>=8,<10",
+        "pytest-benchmark>=5.2",
+        "more-itertools>=10,<11",
+    ]
 
 [tool.setuptools]
 
 [tool.setuptools.package-data]
-"financepy.models" = ["sobolcoeff.npz"]
+    "financepy.models" = ["sobolcoeff.npz"]
 
 [tool.setuptools.packages.find]
-include = ["financepy*"]
-exclude = ["venv*", "notebooks*", "golden_tests*", "tests*"]
+    include = ["financepy*"]
+    exclude = ["venv*", "notebooks*", "golden_tests*", "tests*"]
 
 [project.urls]
-Source = "https://github.com/domokane/FinancePy"
-Tracker = "https://github.com/domokane/FinancePy/issues"
+    Source = "https://github.com/domokane/FinancePy"
+    Tracker = "https://github.com/domokane/FinancePy/issues"
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
-python_files = ["test_*.py"]
-addopts = [
-    "--ignore=tests/unit/legacy"
-]
+    testpaths = ["tests"]
+    python_files = ["test_*.py"]
+    addopts = [
+        "--ignore=tests/unit/legacy"
+    ]
 
-filterwarnings = [
-    "ignore::pyparsing.PyparsingDeprecationWarning",
-]
+    filterwarnings = [
+        "ignore::pyparsing.PyparsingDeprecationWarning",
+    ]
 
-markers = [
-    "unit: implementation unit tests",
-    "regression: regression and golden-result tests",
-    "validation: independent financial validation tests",
-]
+    markers = [
+        "unit: implementation unit tests",
+        "regression: regression and golden-result tests",
+        "validation: independent financial validation tests",
+    ]
 
 [tool.mypy]
-mypy_path = "typings"
+    mypy_path = "typings"
+
+[dependency-groups]
+    dev = [
+        "mypy>=1.20.2",
+        "pytest>=9.2.0",
+        "ruff>=0.17.6",
+]
+
+[tool.ruff]
+    line-length = 100
