@@ -38,13 +38,15 @@
         "numba>=0.67.0,<=0.68.0",
         "cloudpickle>=3.1.2,<=3.2",
         "xlwings>=0.37,<0.38",
-    ]
+        "scipy-stubs>=1.18.1.1",
+]
 
 [project.optional-dependencies]
     dev = [
         "ipython>=8.25,<9",
         "mypy>=1.13,<2",
         "typing-extensions>=4.12,<5",
+        "ruff>=0.17.6,<0.18",
     ]
 
     test = [
@@ -95,3 +97,7 @@
 
 [tool.ruff]
     line-length = 100
+
+[tool.ruff.lint]
+    select = [ "E", "F", "I", "UP", "B"]
+    

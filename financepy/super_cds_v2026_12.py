@@ -14,8 +14,10 @@
 #       uv pip install --system-certs --system --upgrade --editable C:\Python\FinancePy
 #
 # Nota 2: para habilitar o XLWings
-# Enable Trust access to the VBA project object model under File > Options > Trust Center > Trust Center
-# Settings > Macro Settings. You only need to do this once. Also, this is only required for importing the
+# Enable Trust access to the VBA project object model under File > Options > Trust Center >
+# Trust Center
+# Settings > Macro Settings. You only need to do this once. Also, this is only required for
+# importing the
 # functions, i.e. end users won’t need to bother about this.
 #
 
@@ -286,6 +288,14 @@ def carrega_curva_mercado(linha_debug=1):
 # Calcula um CDS single name
 # ==============================
 def cds_single_name(linha_debug: int = 1, market_CDS: bool = True) -> None:
+    """Cria o contrato de CDS e calcula o premio do CDS
+
+    Args:
+        linha_debug (int, optional): linha do debug. Defaults to 1.
+        market_CDS (bool, optional): Calcula o CDS de mercado e informacoes extras. Caso seja false,
+        so retorna algusn dados do CDS. Defaults to True.
+    """
+
     """Cria o contrato de CDS e calcula o premio do CDS"""
     # coloca o titulo no debug e inicializa variabel linha_debug
     linha_debug = ut.print_debug("debug", 1, "### Calculando o CDS ###")
@@ -359,7 +369,8 @@ def cds_single_name(linha_debug: int = 1, market_CDS: bool = True) -> None:
         # se for o CDS de mercado, entao deixa funcao calcular automaticamente
         if market_CDS:
             accrual_start_date = None
-        # se nao for o CDS de mercado e nao tiver data de inicio de accrual, entao pega a data do step-in date
+        # se nao for o CDS de mercado e nao tiver data de inicio de accrual, entao pega a data
+        # do step-in date
         else:
             accrual_start_date = from_datetime(
                 aba_cashflow_CDS["setp_in_date_CLN"].options(dates=dt.date).value
@@ -545,7 +556,8 @@ def f_premio_cds(
     if isinstance(cds_flat_spread, np.ndarray):
         cds_flat_spread = cds_flat_spread[0].astype(float)
     # cria os vertices de CDS
-    # Obs.: como nao temos o vencimento do CDS de mercado entao criamos uma curva com varios vencimentos
+    # Obs.: como nao temos o vencimento do CDS de mercado entao criamos uma curva com varios
+    # vencimentos
     # e usamos o mesmo spread para todos os vencimentos.
     cds3y = CDS(
         setp_in_date,
@@ -631,7 +643,8 @@ def f_auxiliar_cds_embutido(
     prev_coupon_dt: Date | None = None,
     accrual_dc_type: DayCountTypes = DayCountTypes.ACT_360,
 ) -> float:
-    """Calcula o premio do CDS embutido na CLN, soma a receita deseja e desconta o premio do CDs de mercado
+    """Calcula o premio do CDS embutido na CLN, soma a receita deseja e desconta o premio
+    do CDS de mercado
     obs.:
         - o premio do CDS de mercado ja vem com o sinal certo da planilha
         - a receita deseja vem positiva da planilha

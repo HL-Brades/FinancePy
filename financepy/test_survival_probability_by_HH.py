@@ -18,8 +18,6 @@ from financepy.market.curves.cds_curve import CDSCurve
 from financepy.utils.date import Date
 from financepy.utils.day_count import DayCountTypes
 from financepy.utils.frequency import FrequencyTypes
-
-# from .utils.date import from_datetime
 from financepy.utils.calendar import CalendarTypes
 
 # swap functions
@@ -33,9 +31,9 @@ from financepy.products.rates.ibor_deposit import IborDeposit
 OISdeposits = []  # lista de todos os vertices da curva de deposits
 depoDCCType = DayCountTypes.ACT_360
 calendario = CalendarTypes.UNITED_STATES
-trade_date = Date(9, 11, 2026)
-data_deposito = Date(12, 11, 2026)
-taxa_deposito = 0.0389
+trade_date = Date(7, 12, 2026)
+data_deposito = Date(9, 12, 2026)
+taxa_deposito = 0.0391
 # adiciona o unico deposit
 deposit = IborDeposit(
     trade_date,
@@ -51,49 +49,49 @@ swapType = SwapTypes.PAY
 dcType = DayCountTypes.ACT_360  # THIRTY_E_360_ISDA
 fixedFreq = FrequencyTypes.ANNUAL  # SEMI_ANNUAL
 calendario = CalendarTypes.UNITED_STATES
-settlement_date = Date(12, 11, 2026)
+settlement_date = Date(9, 12, 2026)
 # vertices da curva de swap
 range_data = [
-    Date(12, 12, 2026),
-    Date(12, 1, 2027),
-    Date(12, 2, 2027),
-    Date(12, 5, 2027),
-    Date(12, 11, 2027),
-    Date(12, 11, 2028),
-    Date(12, 11, 2029),
-    Date(12, 11, 2030),
-    Date(12, 11, 2031),
-    Date(12, 11, 2032),
-    Date(12, 11, 2033),
-    Date(12, 11, 2034),
-    Date(12, 11, 2035),
-    Date(12, 11, 2036),
-    Date(12, 11, 2038),
-    Date(12, 11, 2041),
-    Date(12, 11, 2046),
-    Date(12, 11, 2051),
-    Date(12, 11, 2056),
+    Date(9, 1, 2027),
+    Date(9, 2, 2027),
+    Date(9, 3, 2027),
+    Date(9, 6, 2027),
+    Date(9, 12, 2027),
+    Date(9, 12, 2028),
+    Date(9, 12, 2029),
+    Date(9, 12, 2030),
+    Date(9, 12, 2031),
+    Date(9, 12, 2032),
+    Date(9, 12, 2033),
+    Date(9, 12, 2034),
+    Date(9, 12, 2035),
+    Date(9, 12, 2036),
+    Date(9, 12, 2038),
+    Date(9, 12, 2041),
+    Date(9, 12, 2046),
+    Date(9, 12, 2051),
+    Date(9, 12, 2056),
 ]
 range_taxa = [
-    0.038900,
-    0.040100,
-    0.040555,
-    0.041555,
-    0.043145,
-    0.043740,
-    0.043760,
-    0.043660,
-    0.043645,
-    0.043740,
-    0.043900,
-    0.044100,
-    0.044355,
-    0.044640,
-    0.045225,
-    0.045985,
-    0.046580,
+    0.041740,
+    0.042115,
+    0.042625,
+    0.044265,
     0.046460,
-    0.046015,
+    0.046605,
+    0.046125,
+    0.045795,
+    0.045655,
+    0.045645,
+    0.045705,
+    0.045850,
+    0.046035,
+    0.046265,
+    0.046795,
+    0.047485,
+    0.047985,
+    0.047815,
+    0.047320,
 ]
 # adiciona todos os dados dos swaps
 for i in range(len(range_taxa)):
@@ -109,9 +107,9 @@ for i in range(len(range_taxa)):
             range_taxa[i],
             fixedFreq,
             dcType,
-            1e6,
-            2,
-            0.0,
+            1e6,  # notional
+            2,  # payment lag
+            0.0,  # float spread
             fixedFreq,
             dcType,
             calendario,
@@ -124,14 +122,15 @@ curva_OIS = OISCurve(trade_date, OISdeposits, [], OIS_swaps, Interest_types)
 
 
 """ Dados de CDS para teste da curva de sobrevivência """
-accrual_start_date = Date(21, 9, 2026)
-trade_date = Date(9, 11, 2026)
-step_in_date = Date(10, 11, 2026)
-settlement_date = Date(12, 11, 2026)
-maturity_date = Date(20, 12, 2031)
-recovery_rate = 0.25
-cds_flat_spread = 0.0150
-freq_type = FrequencyTypes(4)  # quarterly
+accrual_start_date = Date(8, 12, 2026)
+trade_date = Date(7, 12, 2026)
+step_in_date = Date(8, 12, 2026)
+settlement_date = Date(10, 12, 2026)
+maturity_date = Date(20, 12, 2036)
+recovery_rate = 0.10
+cds_flat_spread = 0.0290
+# freq_type = FrequencyTypes(4)  # quarterly
+freq_type = FrequencyTypes(0)  # bullet
 # cria o vertice de CDS
 cds_unique = CDS(
     step_in_date,
@@ -153,15 +152,13 @@ issuer_curve = CDSCurve(
 )
 
 # verifica a probabilidade de sobrevivencia para o primeiro e ultimo fluxo do CDS
-survival_prob_first = issuer_curve.survival_prob(Date(21, 12, 2026))
-survival_prob_last = issuer_curve.survival_prob(Date(20, 12, 2031))
+# survival_prob_first = issuer_curve.survival_prob(Date(21, 12, 2026))
+survival_prob_last = issuer_curve.survival_prob(Date(20, 12, 2036))
 
-delta_prob_first = 0.997737 - survival_prob_first
-delta_prob_last = 0.901996 - survival_prob_last
+# delta_prob_first = 0.99838119 - survival_prob_first
+delta_prob_last = 0.725518 - survival_prob_last
 
-print(
-    f"prob. de sobrevivência do primeiro fluxo: {survival_prob_first:.8f} ->{delta_prob_first:.8f}"
-)
-print(
-    f"prob. de sobrevivência do último fluxo: {survival_prob_last:.8f} -> {delta_prob_last:.8f}"
-)
+# print(
+#    f"prob. de sobrevivência do primeiro fluxo: {survival_prob_first:.8f} ->{delta_prob_first:.8f}"
+# )
+print(f"prob. de sobrevivência do último fluxo: {survival_prob_last:.8f} -> {delta_prob_last:.8f}")

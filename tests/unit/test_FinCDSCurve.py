@@ -7,7 +7,9 @@ from financepy.market.curves.ibor_single_curve import IborSingleCurve
 from financepy.utils.frequency import FrequencyTypes
 from financepy.utils.day_count import DayCountTypes
 from financepy.utils.date import Date
+from financepy.utils.global_vars import G_DAYS_IN_YEAR
 from financepy.utils.global_types import SwapTypes
+from financepy.utils.calendar import CalendarTypes
 import sys
 import os
 
@@ -33,7 +35,6 @@ def test_fin_cds_curve():
     fixed_cpn = 0.05
 
     for i in range(1, 11):
-
         maturity_dt = curve_dt.add_months(12 * i)
         swap = IborSwap(
             curve_dt,
@@ -56,9 +57,7 @@ def test_fin_cds_curve():
 
     recovery_rate = 0.40
 
-    issuer_curve = CDSCurve(
-        curve_dt, cds_contracts, libor_curve, recovery_rate
-    )
+    issuer_curve = CDSCurve(curve_dt, cds_contracts, libor_curve, recovery_rate)
 
     assert round(issuer_curve._times[0], 4) == 0.0
     assert round(issuer_curve._times[5], 4) == 5.0027
@@ -120,9 +119,54 @@ def test_fin_cds_curve():
     libor_curve_360 = IborSingleCurve(
         curve_dt, depos, fras, swaps, curve_dc_type=DayCountTypes.ACT_360
     )
-    issuer_curve_360 = CDSCurve(
-        curve_dt, cds_contracts, libor_curve_360, recovery_rate
-    )
+    issuer_curve_360 = CDSCurve(curve_dt, cds_contracts, libor_curve_360, recovery_rate)
     assert issuer_curve_360.df(d1) == libor_curve_360.df(d1)
     assert issuer_curve_360.df(dts)[0] == libor_curve_360.df(dts)[0]
     assert issuer_curve_360.df(dts)[1] == libor_curve_360.df(dts)[1]
+
+
+def test_bullet_cds_curve_uses_calendar_time_for_survival_nodes():
+    curve_dt = Date(20, 12, 2026)
+    swaps = []
+
+    for i in range(1, 11):
+        maturity_dt = curve_dt.add_months(12 * i)
+        swaps.append(
+            IborSwap(
+                curve_dt,
+                maturity_dt,
+                SwapTypes.PAY,
+                0.05,
+                FrequencyTypes.ANNUAL,  # SEMI_ANNUAL,
+                DayCountTypes.ACT_360,  # ACT_365F,
+                cal_type=CalendarTypes.UNITED_STATES,
+            )
+        )
+
+    libor_curve = IborSingleCurve(curve_dt, [], [], swaps)
+    cds = CDS(
+        curve_dt,
+        curve_dt.add_months(120),
+        0.029,
+        freq_type=FrequencyTypes.SIMPLE_INTEREST,
+        accrual_dc_type=DayCountTypes.ACT_360,
+        protection_at_start_of_day=False,
+    )
+    issuer_curve = CDSCurve(
+        curve_dt,
+        [cds],
+        libor_curve,
+        0.10,
+        dc_type=DayCountTypes.ACT_360,
+    )
+
+    assert len(cds.payment_dts) == 1
+    assert np.isclose(
+        issuer_curve._times[-1],
+        (cds.maturity_dt - curve_dt) / G_DAYS_IN_YEAR,
+    )
+    assert np.isclose(
+        issuer_curve.survival_prob(cds.maturity_dt),
+        issuer_curve._qs[-1],
+    )
+    assert abs(cds.value(curve_dt, issuer_curve, 0.10)[1]) < 1e-5

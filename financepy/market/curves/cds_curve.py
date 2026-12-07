@@ -227,8 +227,9 @@ class CDSCurve:
                 self.recovery_rate,
             )
 
-            # old by HH: t_mat = (maturity_dt - self.anchor_dt) / G_DAYS_IN_YEAR
-            t_mat, _, _ = DayCount(self.dc_type).year_frac(self.anchor_dt, maturity_dt)
+            # CDS pricing uses calendar-year times (actual days / 365) for
+            # survival interpolation, so calibration nodes must use that basis too.
+            t_mat = (maturity_dt - self.anchor_dt) / G_DAYS_IN_YEAR
             # previous survival probability is used as the initial guess for the next one
             q = self._qs[i]
 

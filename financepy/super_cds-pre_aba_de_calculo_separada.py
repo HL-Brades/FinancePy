@@ -14,8 +14,10 @@
 #       uv pip install --system-certs --system --upgrade --editable C:\Python\FinancePy
 #
 # Nota 2: para habilitar o XLWings
-# Enable Trust access to the VBA project object model under File > Options > Trust Center > Trust Center
-# Settings > Macro Settings. You only need to do this once. Also, this is only required for importing the
+# Enable Trust access to the VBA project object model under File > Options > Trust Center >
+# Trust Center
+# Settings > Macro Settings. You only need to do this once. Also, this is only required for
+# importing the
 # functions, i.e. end users won’t need to bother about this.
 #
 
@@ -356,7 +358,8 @@ def cds_single_name():
     recovery_rate = aba_cashflow_CDS.range((25, coluna)).value
     # CDS Flat Spread negociado com o mercado - spread do CDS em percentual
     cds_flat_spread = aba_cashflow_CDS.range((17, coluna)).value / 10000
-    # coupons' frequency - take the integer part of the value in the cell and convert to FrequencyTypes
+    # coupons' frequency - take the integer part of the value in the cell and convert to
+    # FrequencyTypes
     freq_type = FrequencyTypes(int(aba_cashflow_CDS.range((27, coluna)).value))
     # data do inicio do accrual do cupom atual
     if aba_cashflow_CDS.range((21, coluna)).value is None:
@@ -639,7 +642,8 @@ def f_auxiliar_cds_embutido(
     prev_coupon_dt: Date | None = None,
     accrual_dc_type: DayCountTypes = DayCountTypes.ACT_360,
 ) -> float:
-    """Calcula o premio do CDS embutido na CLN, soma a receita deseja e desconta o premio do CDs de mercado
+    """Calcula o premio do CDS embutido na CLN, soma a receita deseja e desconta o premio do
+    CDS de mercado
     obs.:
         - o premio do CDS de mercado ja vem com o sinal certo da planilha
         - a receita deseja vem positiva da planilha
@@ -739,7 +743,8 @@ def procura_preco_cds() -> None:
     long_protection = True  # True = compra CDS, False = vende CDS
     # recovery rate
     recovery_rate = aba_cashflow_CDS.range((25, coluna)).value
-    # coupons' frequency - take the integer part of the value in the cell and convert to FrequencyTypes
+    # coupons' frequency - take the integer part of the value in the cell and convert
+    # to FrequencyTypes
     freq_type = FrequencyTypes(int(aba_cashflow_CDS.range((27, coluna)).value))
     # data do inicio do accrual do cupom atual
     if aba_cashflow_CDS.range((21, coluna)).value is None:
