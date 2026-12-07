@@ -20,6 +20,7 @@ class FrequencyTypes(Enum):
     QUARTERLY = 4
     MONTHLY = 12
     CONTINUOUS = 99
+    BULLET = 111
 
 
 ########################################################################################
@@ -50,6 +51,8 @@ def annual_frequency(freq_type: FrequencyTypes) -> float:
         return 12.0
     if freq_type == FrequencyTypes.CONTINUOUS:
         return 99
+    if freq_type == FrequencyTypes.BULLET:
+        return 0.0
 
     raise FinError("Invalid frequency type")
 

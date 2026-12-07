@@ -157,7 +157,6 @@ class CDS:
         # =======
         # standard CDS rule - backward generation of dates from maturity to start date
         elif self.dg_type == DateGenRuleTypes.BACKWARD:
-
             # We start at end date and step backwards
             next_dt = self.maturity_dt
             unadjusted_schedule_dts.append(next_dt)
@@ -190,7 +189,6 @@ class CDS:
         # =======
         # forward CDS rule
         elif self.dg_type == DateGenRuleTypes.FORWARD:
-
             # We start at start date and step forwards
             # force the first date to be the one given by the user if not None
             if self.prev_coupon_dt is not None:
@@ -231,9 +229,7 @@ class CDS:
         self.accrual_start_dts = adjusted_dts[:-1]
 
         # Accrual end dates are one day before the start of the next accrual period
-        self.accrual_end_dts = [
-            date.add_days(-1) for date in self.accrual_start_dts[1:]
-        ]
+        self.accrual_end_dts = [date.add_days(-1) for date in self.accrual_start_dts[1:]]
 
         # Final accrual end date is the maturity date
         self.accrual_end_dts.append(self.maturity_dt)
@@ -277,18 +273,18 @@ class CDS:
         # se for bullet CDS
         # old by HH: por enquanto o caso do bullet eh tratado como o caso padrao
         # TODO: verificar se precisa ajustar para o caso bullet
-        if self.freq_type == 111:  # FrequencyTypes.ZERO:
+        if self.freq_type == FrequencyTypes.BULLET or self.freq_type == FrequencyTypes.ZERO:
             # Calculate the PV of the premium for bullet CDS
-            """dirty_pv, clean_pv = self.value_by_HH(
+            dirty_pv, clean_pv = self.value_by_HH(
                 value_dt,
                 issuer_curve,
                 contract_recovery_rate,
                 pv01_method,
                 prot_method,
                 num_steps_per_year,
-            )"""
+            )
 
-            rpv01 = self.rpv01(value_dt, issuer_curve, pv01_method)
+            """ rpv01 = self.rpv01(value_dt, issuer_curve, pv01_method)
             dirty_rpv01 = rpv01[DIRTY]
             clean_rpv01 = rpv01[CLEAN]
             # Calculate the PV of the protection leg of the CDS
@@ -306,17 +302,10 @@ class CDS:
             else:
                 omega = -1
             # Calculate the dirty PV of the CDS contract
-            dirty_pv = (
-                fwd_df
-                * omega
-                * (prot_pv - self.running_cpn * dirty_rpv01 * self.notional)
-            )
+            dirty_pv = fwd_df * omega * (prot_pv - self.running_cpn * dirty_rpv01 * self.notional)
             # Calculate theclean PV of the CDS contract
-            clean_pv = (
-                fwd_df
-                * omega
-                * (prot_pv - self.running_cpn * clean_rpv01 * self.notional)
-            )
+            clean_pv = fwd_df * omega * (prot_pv - self.running_cpn * clean_rpv01 * self.notional)
+             """
         # se nao for bullet CDS, entao calcula o PV do premium usando o metodo RPV01
         else:
             # Calculate the PV of the premium using the RPV01 method
@@ -343,17 +332,9 @@ class CDS:
             else:
                 omega = -1
             # Calculate the dirty PV of the CDS contract
-            dirty_pv = (
-                fwd_df
-                * omega
-                * (prot_pv - self.running_cpn * dirty_rpv01 * self.notional)
-            )
+            dirty_pv = fwd_df * omega * (prot_pv - self.running_cpn * dirty_rpv01 * self.notional)
             # Calculate theclean PV of the CDS contract
-            clean_pv = (
-                fwd_df
-                * omega
-                * (prot_pv - self.running_cpn * clean_rpv01 * self.notional)
-            )
+            clean_pv = fwd_df * omega * (prot_pv - self.running_cpn * clean_rpv01 * self.notional)
         # end
         return (dirty_pv, clean_pv)
 
@@ -522,8 +503,7 @@ class CDS:
 
         if not hasattr(issuer_curve, "recovery_rate"):
             raise FinError(
-                f"Issuer curve type {type(issuer_curve).__name__} "
-                "does not expose recovery_rate."
+                f"Issuer curve type {type(issuer_curve).__name__} does not expose recovery_rate."
             )
 
         curve_recovery_rate = issuer_curve.recovery_rate
@@ -604,8 +584,7 @@ class CDS:
 
         if not np.isfinite(settlement_df) or settlement_df <= 0.0:
             raise FinError(
-                "Settlement-date discount factor must be finite and positive: "
-                f"df={settlement_df}"
+                f"Settlement-date discount factor must be finite and positive: df={settlement_df}"
             )
 
         upfront = values[CLEAN] / settlement_df / self.notional
@@ -647,8 +626,7 @@ class CDS:
 
         if not np.isfinite(settlement_df) or settlement_df <= 0.0:
             raise FinError(
-                "Settlement-date discount factor must be finite and positive: "
-                f"df={settlement_df}"
+                f"Settlement-date discount factor must be finite and positive: df={settlement_df}"
             )
 
         csa_pv = values[DIRTY] / settlement_df
@@ -912,9 +890,7 @@ class CDS:
 
     # by HH ###################################################################
 
-    def premium_leg_pv_by_HH(
-        self, value_dt: Date, issuer_curve: CDSCurve, pv01_method=0
-    ):
+    def premium_leg_pv_by_HH(self, value_dt: Date, issuer_curve: CDSCurve, pv01_method=0):
         """Value of the premium leg of a CDS."""
         num_flows = len(self.payment_dts)
         soma_npv = 0.0
@@ -1069,16 +1045,13 @@ class CDS:
 
         if t_mat <= 0.0:
             raise FinError(
-                "Contract has matured: maturity date is on or before the "
-                "valuation date."
+                "Contract has matured: maturity date is on or before the valuation date."
             )
 
         t_eff = max((self.step_in_dt - value_dt) / G_DAYS_IN_YEAR, 0.0)
 
         if t_mat <= t_eff:
-            raise FinError(
-                "Maturity date must be after the effective protection " "start date."
-            )
+            raise FinError("Maturity date must be after the effective protection start date.")
 
         if self.long_protect:
             direction = 1.0
@@ -1100,9 +1073,7 @@ class CDS:
 
             All arguments broadcast; returns arrays of the broadcast shape.
             """
-            hazard_rate = np.asarray(
-                KAPPA * spread_ / (1.0 - curve_recovery_), dtype=float
-            )
+            hazard_rate = np.asarray(KAPPA * spread_ / (1.0 - curve_recovery_), dtype=float)
             decay_rate = np.asarray(rate_ + hazard_rate, dtype=float)
 
             # Risky annuity: integral of exp(-decay_rate * t) over
@@ -1117,16 +1088,12 @@ class CDS:
                 np.where(is_zero, horizon, -np.expm1(-x) / safe_decay), dtype=float
             )
 
-            risky_annuity = (
-                np.asarray(np.exp(-decay_rate * t_eff), dtype=float) * annuity_per_df
-            )
+            risky_annuity = np.asarray(np.exp(-decay_rate * t_eff), dtype=float) * annuity_per_df
 
             rpv01_dirty = risky_annuity * KAPPA + delta
             rpv01_clean = risky_annuity * KAPPA
 
-            protection_pv = (
-                hazard_rate * (1.0 - contract_recovery_) * risky_annuity * self.notional
-            )
+            protection_pv = hazard_rate * (1.0 - contract_recovery_) * risky_annuity * self.notional
 
             premium_pv_dirty = self.running_cpn * rpv01_dirty * self.notional
             premium_pv_clean = self.running_cpn * rpv01_clean * self.notional
@@ -1185,9 +1152,7 @@ class CDS:
         """We only print payments after the current valuation date"""
         num_flows = len(self.payment_dts)
 
-        print(
-            "PAYMENT_DT      YEAR_FRAC      PAYMENT           DF       SURV_PROB      NPV"
-        )
+        print("PAYMENT_DT      YEAR_FRAC      PAYMENT           DF       SURV_PROB      NPV")
 
         for it in range(num_flows):
             dt = self.payment_dts[it]
@@ -1241,17 +1206,13 @@ class CDS:
 
     # by HH ####################################################################
 
-    def print_payments_by_HH(
-        self, value_dt: Date, issuer_curve: CDSCurve, full_flow: bool = False
-    ):
+    def print_payments_by_HH(self, value_dt: Date, issuer_curve: CDSCurve, full_flow: bool = False):
         """We only print payments after the current valuation date"""
         num_flows = len(self.payment_dts)
         # cria a lista que vai receber os dados
         texto = []
         # cabecalho da tabela
-        texto.append(
-            "PAYMENT_dt      YEAR_FRAC      FLOW           DF       SURV_PROB      NPV"
-        )
+        texto.append("PAYMENT_dt      YEAR_FRAC      FLOW           DF       SURV_PROB      NPV")
 
         for it in range(num_flows):
             # dado do cupom

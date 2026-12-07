@@ -130,7 +130,7 @@ maturity_date = Date(20, 12, 2036)
 recovery_rate = 0.10
 cds_flat_spread = 0.0290
 # freq_type = FrequencyTypes(4)  # quarterly
-freq_type = FrequencyTypes(0)  # bullet
+freq_type = FrequencyTypes.BULLET  # bullet
 # cria o vertice de CDS
 cds_unique = CDS(
     step_in_date,
@@ -151,14 +151,17 @@ issuer_curve = CDSCurve(
     InterpTypes.FLAT_FWD_RATES,
 )
 
+# Saida dos resultados
+print(f"frequência do CDS: {cds_unique.freq_type.name}")
+
 # verifica a probabilidade de sobrevivencia para o primeiro e ultimo fluxo do CDS
-# survival_prob_first = issuer_curve.survival_prob(Date(21, 12, 2026))
+survival_prob_first = issuer_curve.survival_prob(Date(21, 12, 2026))
 survival_prob_last = issuer_curve.survival_prob(Date(20, 12, 2036))
-
-# delta_prob_first = 0.99838119 - survival_prob_first
+#
+delta_prob_first = 0.99838119 - survival_prob_first
 delta_prob_last = 0.725518 - survival_prob_last
-
-# print(
-#    f"prob. de sobrevivência do primeiro fluxo: {survival_prob_first:.8f} ->{delta_prob_first:.8f}"
-# )
+#
+print(
+    f"prob. de sobrevivência do primeiro fluxo: {survival_prob_first:.8f} ->{delta_prob_first:.8f}"
+)
 print(f"prob. de sobrevivência do último fluxo: {survival_prob_last:.8f} -> {delta_prob_last:.8f}")

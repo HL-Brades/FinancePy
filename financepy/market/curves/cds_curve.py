@@ -150,7 +150,8 @@ class CDSCurve:
         else:
             raise FinError("Unknown time type (1)")
 
-        # check if the time is negative, which would indicate a survival date before the curve anchor date
+        # check if the time is negative, which would indicate a survival date before the curve
+        # anchor date
         if np.any(t < 0.0):
             raise FinError("Survival Date before curve anchor date")
 
@@ -168,9 +169,7 @@ class CDSCurve:
                 else:
                     raise FinError("Unknown time type (2)")
                 # interpolates the survival probability for the given time t_i
-                qs[i] = _uinterpolate(
-                    t_i, self._times, self._qs, self.interp_method.value
-                )
+                qs[i] = _uinterpolate(t_i, self._times, self._qs, self.interp_method.value)
             return qs
         elif check_positive_numbers(t):
             t_scalar = float(cast(float, t))
@@ -187,9 +186,7 @@ class CDSCurve:
 
         if isinstance(dt, Date):
             # old by HH: t = (dt - self.anchor_dt) / G_DAYS_IN_YEAR
-            t, _, _ = DayCount(self.libor_curve.curve_dc_type).year_frac(
-                self.anchor_dt, dt
-            )
+            t, _, _ = DayCount(self.libor_curve.curve_dc_type).year_frac(self.anchor_dt, dt)
         elif isinstance(dt, list):
             t = np.array(dt)
         else:
@@ -237,8 +234,8 @@ class CDSCurve:
             self._times = np.append(self._times, t_mat)
             self._qs = np.append(self._qs, q)
 
-            # bracket the root of the function f by evaluating it at the minimum survival probability
-            # and the current guess for the survival probability
+            # bracket the root of the function f by evaluating it at the minimum survival
+            # probability and the current guess for the survival probability
             q_lower = MIN_SURVIVAL_PROB
             q_upper = min(q, 1.0)
             pv_lower = f(q_lower, *argtuple)
@@ -249,13 +246,12 @@ class CDSCurve:
                 raise FinError(
                     f"CDS calibration produced a non-finite PV at maturity {maturity_dt}."
                 )
-            # chceck that the minimmum and maximum CDS pv are not both zero and there signs are not the same.
+            # chceck that the minimmum and maximum CDS pv are not both zero and there signs are
+            # not the same.
             # If they are then there is no root in the bracket and we cannot calibrate the survival
             # probability for this CDS
             no_bracket = (
-                pv_lower != 0.0
-                and pv_upper != 0.0
-                and np.signbit(pv_lower) == np.signbit(pv_upper)
+                pv_lower != 0.0 and pv_upper != 0.0 and np.signbit(pv_lower) == np.signbit(pv_upper)
             )
             if no_bracket:
                 self.set_last_q(q)
