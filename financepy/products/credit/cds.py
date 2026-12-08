@@ -246,7 +246,7 @@ class CDS:
         # self.accrual_factors.append(0.0)
         # self.flows.append(0.0)
 
-        for t0, t1 in zip(self.accrual_start_dts, self.accrual_end_dts):
+        for t0, t1 in zip(self.accrual_start_dts, self.accrual_end_dts, strict=True):
             # Adding a day because `year_frac` is non-inclusive
             # eg. 20th to 22nd should be 3 days
             accrual_factor = day_count.year_frac(t0, t1.add_days(1))[0]
@@ -719,7 +719,8 @@ class CDS:
             raise FinError("Protection end date must be after its start date.")
 
         libor_curve = issuer_curve.libor_curve
-        # date arrays of all the contract dates that are relevant for the protection leg PV calculation
+        # date arrays of all the contract dates that are relevant for the protection leg PV
+        # calculation
         contract_dates = (
             self.payment_dts
             + self.accrual_start_dts
@@ -746,7 +747,8 @@ class CDS:
         )
 
         # We call the NUMBA implementation of the protection leg PV calculation.
-        # This is a fast implementation that calculates the present value of the protection leg of a CDS
+        # This is a fast implementation that calculates the present value of the protection leg of
+        # a CDS
         v = prot_leg_pv_numba(
             integration_times,
             libor_curve._times,
@@ -811,7 +813,8 @@ class CDS:
         """The risky_pv01 is the present value of a risky one dollar paid on
         the premium leg of a CDS contract."""
 
-        # check if the value date is before the anchor date of the curve. If it is, we raise an error
+        # check if the value date is before the anchor date of the curve. If it is, we raise an
+        # error
         check_curve_dt(value_dt, issuer_curve)
         libor_curve = issuer_curve.libor_curve
 
@@ -824,10 +827,10 @@ class CDS:
             if t > 0.0:
                 payment_times.append(t)
 
-        # effective date is the step in date of the CDS contract. This is the date when the protection
-        # starts. If the step in date is before the value date, then we set the effective date to be the
-        # value date. This is because we cannot have protection starting in the past. We can only have
-        # protection starting today or in the future.
+        # effective date is the step in date of the CDS contract. This is the date when the
+        # protection starts. If the step in date is before the value date, then we set the
+        # effective date to be the value date. This is because we cannot have protection starting
+        # in the past. We can only have protection starting today or in the future.
         eff_dt = self.step_in_dt
         # A contract whose protection started in the past starts today
         eff_dt = max(eff_dt, value_dt)
@@ -872,7 +875,8 @@ class CDS:
 
         frequency = int(annual_frequency(self.freq_type))
 
-        # check if the frequency is zero, if so, we return the accrued interest as the premium leg pv
+        # check if the frequency is zero, if so, we return the accrued interest as the premium
+        # leg pv
         if frequency == 0:
             valor = self.premium_leg_pv_by_HH(value_dt, issuer_curve, pv01_method)
 
@@ -1018,7 +1022,7 @@ class CDS:
         try:
             out_shape = np.broadcast_shapes(*(arr.shape for arr in inputs))
         except ValueError as exc:
-            raise FinError("Inputs could not be broadcast together: " + str(exc))
+            raise FinError("Inputs could not be broadcast together: " + str(exc)) from exc
 
         if np.any(curve_rec < 0.0) or np.any(curve_rec >= 1.0):
             raise FinError("Curve recovery must lie in [0.0, 1.0).")
@@ -1184,7 +1188,8 @@ class CDS:
 
         for it in range(num_flows):
             dt = self.payment_dts[it]
-            # if the payment date is after the valuation date, we add the cash flow information to the array
+            # if the payment date is after the valuation date, we add the cash flow information
+            # to the array
             if dt > value_dt:
                 # fluxo financeiro
                 flow = self.flows[it]
@@ -1217,7 +1222,8 @@ class CDS:
         for it in range(num_flows):
             # dado do cupom
             dt = self.payment_dts[it]
-            # se a data do cupom for maior que o value date ou se full_flow for True, entao adiciona os dados
+            # se a data do cupom for maior que o value date ou se full_flow for True, entao
+            # adiciona os dados
             if full_flow or dt > value_dt:
                 # fracao de ano
                 acc_factor = self.accrual_factors[it]

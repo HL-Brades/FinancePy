@@ -130,7 +130,7 @@ maturity_date = Date(20, 12, 2036)
 recovery_rate = 0.10
 cds_flat_spread = 0.0290
 # freq_type = FrequencyTypes(4)  # quarterly
-freq_type = FrequencyTypes.BULLET  # bullet
+freq_type = FrequencyTypes.SIMPLE_INTEREST  # bullet
 # cria o vertice de CDS
 cds_unique = CDS(
     step_in_date,
@@ -165,3 +165,5 @@ print(
     f"prob. de sobrevivência do primeiro fluxo: {survival_prob_first:.8f} ->{delta_prob_first:.8f}"
 )
 print(f"prob. de sobrevivência do último fluxo: {survival_prob_last:.8f} -> {delta_prob_last:.8f}")
+# mostra os dados da curva de sobrevivencia
+print(repr(issuer_curve))

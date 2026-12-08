@@ -212,6 +212,18 @@ class CDSCurve:
         # for each CDS contract we calibrate the survival probability that makes the
         # clean PV of the CDS equal to zero and we append this to the survival
         for i in range(num_times):
+            # para caluclar o survival probability de cadas CDS, vamos ajustar a frequencia dos
+            # cupons qdo for bullet ou zero coupon para annual.
+            freq_original = self.cds_contracts[i].freq_type
+            if (
+                freq_original == FrequencyTypes.BULLET
+                or freq_original == FrequencyTypes.SIMPLE_INTEREST
+            ):
+                self.cds_contracts[i].freq_type = FrequencyTypes.ANNUAL
+                # gera de novo os fluxos de cupons do CDS com a nova frequencia
+                self.cds_contracts[i]._generate_adjusted_cds_payment_dts()
+                self.cds_contracts[i]._calc_flows()
+
             # maturity of each CDS contract
             maturity_dt = self.cds_contracts[i].maturity_dt
 
@@ -271,6 +283,11 @@ class CDSCurve:
             )
             # set the survival probability for this CDS to the calibrated value
             self.set_last_q(q_star)
+            # volta a colocar a frequencia original do CDS
+            self.cds_contracts[i].freq_type = freq_original
+            # gera de novo os fluxos de cupons do CDS com a nova frequencia
+            self.cds_contracts[i]._generate_adjusted_cds_payment_dts()
+            self.cds_contracts[i]._calc_flows()
 
         # if we reach this point then the curve has been built successfully
         self.built_ok = True
@@ -314,11 +331,13 @@ class CDSCurve:
     def __repr__(self):
         """Print out the details of the survival probability curve."""
         s = label_to_string("OBJECT_TYPE", type(self).__name__)
+        # tabela do survival probability curve
         header = "TIME,SURVIVAL_PROBABILITY"
-
         value_table = [self._times, self._qs]
         precision = "10.7f"
         s += table_to_string(header, value_table, precision)
+        s += label_to_string("\n--------", "--------")
+        s += label_to_string("CDS_CONTRACTS", self.cds_contracts)
         return s
 
     ###########################################################################
