@@ -36,13 +36,19 @@ def f(q, *args):
     value_dt = args[1]
     cds = args[2]
     recovery_rate = args[3]
+    settlement_date = value_dt.add_weekdays(3)
 
     curve.set_last_q(q)
 
     # This is important - we calibrate a curve that makes the clean PV of the
     # CDS equal to zero and so we select the second element of the value tuple
-    obj_fn = cds.value(value_dt, curve, recovery_rate)[CLEAN]
-    return obj_fn
+    obj_fn = cds.value(
+        value_dt=value_dt,
+        issuer_curve=curve,
+        contract_recovery_rate=recovery_rate,
+        settle_dt=settlement_date,
+    )
+    return obj_fn[CLEAN]
 
 
 ########################################################################################

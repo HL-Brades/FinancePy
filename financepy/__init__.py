@@ -3,7 +3,7 @@ __version__ = "1.1.2.4"
 
 CR = "\n"
 S =  "#############################################################" + CR
-S += "#  FINANCEPY Version 1.1.2.4 - Built on 08 Dec 2026 at 17:00  #" + CR
+S += "#  FINANCEPY Version 1.1.2.4 - Built on 14 Dec 2026 at 18:23  #" + CR
 S += "#  This software is distributed FREE AND WITHOUT WARRANTY   #" + CR
 S += "#  Report issues at https://github.com/domokane/FinancePy   #" + CR
 S += "#  modified by Hernan Lobert                                #" + CR

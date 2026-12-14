@@ -15,10 +15,8 @@
 #
 # Nota 2: para habilitar o XLWings
 # Enable Trust access to the VBA project object model under File > Options > Trust Center >
-# Trust Center
-# Settings > Macro Settings. You only need to do this once. Also, this is only required for
-# importing the
-# functions, i.e. end users won’t need to bother about this.
+# Trust Center Settings > Macro Settings. You only need to do this once. Also, this is only
+# required for importing the functions, i.e. end users won’t need to bother about this.
 #
 
 """import the packages that we'll use"""
@@ -83,9 +81,7 @@ from .products.rates.ibor_deposit import IborDeposit
 def carrega_curva_mercado(linha_debug=1):
     """Carrega a curva de juros do mercado"""
     # nome da aba Debug e inicializa a linha de debug
-    linha_debug = ut.print_debug(
-        "debug", linha_debug, "### Carregando a curva de juros ###"
-    )
+    linha_debug = ut.print_debug("debug", linha_debug, "### Carregando a curva de juros ###")
     # cria a variavel da planilha
     rc_book = xw.Book.caller()  # xw.Book(planilha)
     # cria a variavel da tab da curva de juros OIS-ISDA
@@ -97,14 +93,10 @@ def carrega_curva_mercado(linha_debug=1):
     if verbal_debug is None or not isinstance(verbal_debug, bool):
         verbal_debug = False
     # imprime que tipo de debug esta sendo usado
-    linha_debug = ut.print_debug(
-        "debug", linha_debug, f"   verbal_debug? {verbal_debug}"
-    )
+    linha_debug = ut.print_debug("debug", linha_debug, f"   verbal_debug? {verbal_debug}")
 
     # Carrega os dados que estao na planilha.
-    linha_debug = ut.print_debug(
-        "debug", linha_debug, "   carregando dados do arquivo..."
-    )
+    linha_debug = ut.print_debug("debug", linha_debug, "   carregando dados do arquivo...")
     data_curva_juros = ut._ensure_utc_datetime(
         aba_USD_ISDA_OIS["data_curva_juros_ISDA"].options(dates=dt.datetime).value
     )
@@ -129,9 +121,7 @@ def carrega_curva_mercado(linha_debug=1):
         )
         """pega as datass necessarias para a curva"""
         # data de inicio do swap
-        trade_date = from_datetime(
-            aba_USD_ISDA_OIS["trade_date"].options(dates=dt.date).value
-        )
+        trade_date = from_datetime(aba_USD_ISDA_OIS["trade_date"].options(dates=dt.date).value)
         # data de liquidacao inicial do swap e deposit
         settlementDate = from_datetime(
             aba_USD_ISDA_OIS["data_settlement_swap"].options(dates=dt.date).value
@@ -172,9 +162,7 @@ def carrega_curva_mercado(linha_debug=1):
                     cal_type=calendario,
                 )
                 # retorna a variavel do deposit
-                linha_debug = ut.print_debug(
-                    "debug", linha_debug, repr(deposit), verbal_debug
-                )
+                linha_debug = ut.print_debug("debug", linha_debug, repr(deposit), verbal_debug)
                 # adiciona o deposit a lista de deposits
                 OISdeposits.append(deposit)
 
@@ -193,10 +181,7 @@ def carrega_curva_mercado(linha_debug=1):
         linha_debug = ut.print_debug(
             "debug",
             linha_debug,
-            "   Rno de datas: "
-            + str(len(range_data))
-            + " Rno de taxas: "
-            + str(len(range_taxa)),
+            "   Rno de datas: " + str(len(range_data)) + " Rno de taxas: " + str(len(range_taxa)),
             verbal_debug,
         )
         # adiciona todos os dados dos swaps
@@ -234,16 +219,12 @@ def carrega_curva_mercado(linha_debug=1):
                     calendario,
                 )
                 # retorna a variavel do swap
-                linha_debug = ut.print_debug(
-                    "debug", linha_debug, repr(swap), verbal_debug
-                )
+                linha_debug = ut.print_debug("debug", linha_debug, repr(swap), verbal_debug)
                 # adiciona o swap a lista de swaps
                 OIS_swaps.append(swap)
 
         """Monta a curva de juros"""
-        linha_debug = ut.print_debug(
-            "debug", linha_debug, "   montando a curva de juros"
-        )
+        linha_debug = ut.print_debug("debug", linha_debug, "   montando a curva de juros")
         # cria a curva de juros OIS so com a SOFR e os swaps
         Interest_types = InterpTypes.FLAT_FWD_RATES
         curva_OIS = OISCurve(trade_date, OISdeposits, [], OIS_swaps, Interest_types)
@@ -265,10 +246,7 @@ def carrega_curva_mercado(linha_debug=1):
     linha_debug = ut.print_debug("debug", linha_debug, repr(curva_OIS), verbal_debug)
 
     # fim
-    linha_debug = (
-        ut.print_debug("debug", linha_debug + 1, "### curva de juros montada !!! ###")
-        + 1
-    )
+    linha_debug = ut.print_debug("debug", linha_debug + 1, "### curva de juros montada !!! ###") + 1
 
     # marca a data que a curva de juros foi gerada
     # global data_curva_juros
@@ -308,9 +286,7 @@ def cds_single_name(linha_debug: int = 1, market_CDS: bool = True) -> None:
     if verbal_debug is None or not isinstance(verbal_debug, bool):
         verbal_debug = False
     # imprime que tipo de debug esta sendo usado
-    linha_debug = ut.print_debug(
-        "debug", linha_debug, f"   verbal_debug? {verbal_debug}"
-    )
+    linha_debug = ut.print_debug("debug", linha_debug, f"   verbal_debug? {verbal_debug}")
 
     """ Carrega a curva de juros da ISDA """
     # chama a funcao que carrega a curva de juros
@@ -319,25 +295,17 @@ def cds_single_name(linha_debug: int = 1, market_CDS: bool = True) -> None:
     """ Pega o nome da aba do CDS sendo calculado """
     aba_cds = rc_book.sheets["debug"].range("aba_cotacao").value
     if aba_cds is None:
-        sys.exit(
-            "A aba de cotacao nao foi definida. Favor definir a aba de cotacao na aba debug."
-        )
+        sys.exit("A aba de cotacao nao foi definida. Favor definir a aba de cotacao na aba debug.")
     # cria a variavel da tab da curva de juros OIS-ISDA
     aba_cashflow_CDS = rc_book.sheets[aba_cds]
-    linha_debug = ut.print_debug(
-        "debug", linha_debug, f"aba_cashflow_CDS: {aba_cashflow_CDS}"
-    )
+    linha_debug = ut.print_debug("debug", linha_debug, f"aba_cashflow_CDS: {aba_cashflow_CDS}")
 
     """ Calcula a curva de CDS para um unico nome """
     # Dados do CDS
-    trade_date = from_datetime(
-        aba_cashflow_CDS["trade_date_CLN"].options(dates=dt.date).value
-    )
+    trade_date = from_datetime(aba_cashflow_CDS["trade_date_CLN"].options(dates=dt.date).value)
     # t+1 do trade date = step-in date
     # old by HH: setp_in_date = trade_date.add_days(1)
-    setp_in_date = from_datetime(
-        aba_cashflow_CDS["setp_in_date_CLN"].options(dates=dt.date).value
-    )
+    setp_in_date = from_datetime(aba_cashflow_CDS["setp_in_date_CLN"].options(dates=dt.date).value)
     # data de liquidação do CDS, t+3 do trade date
     # settlement_date = trade_date.add_days(3)
     # old by HH: settlement_date = Calendar(CalendarTypes.UNITED_STATES).add_business_days(
@@ -447,18 +415,14 @@ def cds_single_name(linha_debug: int = 1, market_CDS: bool = True) -> None:
     # mostra os dados do contrato de CDS criado acima
     linha_debug = ut.print_debug("debug", linha_debug, repr(cds_contract), verbal_debug)
     # mostra todos os dados da curva de CDS caso o debug seja verbal
-    for dados in cds_contract.print_payments_by_HH(
-        setp_in_date, issuer_curve, full_flow=True
-    ):
+    for dados in cds_contract.print_payments_by_HH(setp_in_date, issuer_curve, full_flow=True):
         linha_debug = ut.print_debug("debug", linha_debug, dados, verbal_debug)
 
     """Calcula o premio do CDS e outros dados"""
     if market_CDS:
         # up-front cash settlement
-        aba_cashflow_CDS["CDS_upfront_cash_CLN"].value = (
-            cds_contract.cash_settlement_amount(
-                trade_date, settlement_date, issuer_curve, recovery_rate
-            )
+        aba_cashflow_CDS["CDS_upfront_cash_CLN"].value = cds_contract.cash_settlement_amount(
+            trade_date, settlement_date, issuer_curve, recovery_rate
         )
         # calcula os cash flows do CDS e coloca na planilha
         cash_flows = cds_contract.cash_flows_by_HH(setp_in_date, issuer_curve)
@@ -471,12 +435,8 @@ def cds_single_name(linha_debug: int = 1, market_CDS: bool = True) -> None:
         # clean value em t0
         aba_cashflow_CDS["clean_value_CLN"].value = cds_value[1]  # "clean_pv"]
         # accrual: dias e juros em cash
-        aba_cashflow_CDS["days_accrual_CLN"].value = cds_contract.accrued_days(
-            trade_date
-        )
-        aba_cashflow_CDS["accrued_interest_CLN"].value = cds_contract.accrued_interest(
-            trade_date
-        )
+        aba_cashflow_CDS["days_accrual_CLN"].value = cds_contract.accrued_days(trade_date)
+        aba_cashflow_CDS["accrued_interest_CLN"].value = cds_contract.accrued_interest(trade_date)
         # premium leg em t0
         # aba_cashflow_CDS.range((36, coluna)).value = cds_contract.premium_leg_pv_by_HH(
         #    trade_date, issuer_curve, recovery_rate
@@ -679,9 +639,7 @@ def procura_preco_cds() -> None:
     seja igual aa receita desejada"""
     linha_debug = 1
     # coloca o titulo no debug
-    linha_debug = ut.print_debug(
-        "debug", linha_debug, "### Calculando o CDS embutido ###"
-    )
+    linha_debug = ut.print_debug("debug", linha_debug, "### Calculando o CDS embutido ###")
     linha_debug += 1  # pula uma linha
 
     """calcula o premio do CDS de mercado"""
@@ -696,9 +654,7 @@ def procura_preco_cds() -> None:
     if verbal_debug is None or not isinstance(verbal_debug, bool):
         verbal_debug = False
     # imprime que tipo de debug esta sendo usado
-    linha_debug = ut.print_debug(
-        "debug", linha_debug, f"   verbal_debug? {verbal_debug}"
-    )
+    linha_debug = ut.print_debug("debug", linha_debug, f"   verbal_debug? {verbal_debug}")
 
     """ Carrega a curva de juros da ISDA """
     # chama a funcao que carrega a curva de juros
@@ -707,14 +663,10 @@ def procura_preco_cds() -> None:
     # variaveis da funcao
     aba_cds = rc_book.sheets["debug"].range("aba_cotacao").value
     if aba_cds is None:
-        sys.exit(
-            "A aba de cotacao nao foi definida. Favor definir a aba de cotacao na aba debug."
-        )
+        sys.exit("A aba de cotacao nao foi definida. Favor definir a aba de cotacao na aba debug.")
     # cria a variavel da tab da curva de juros OIS-ISDA
     aba_cashflow_CDS = rc_book.sheets[aba_cds]
-    linha_debug = ut.print_debug(
-        "debug", linha_debug, f"aba_cashflow_CDS: {aba_cashflow_CDS}"
-    )
+    linha_debug = ut.print_debug("debug", linha_debug, f"aba_cashflow_CDS: {aba_cashflow_CDS}")
 
     """Calcula a curva do CDS embutido"""
     # Dados do CDS
@@ -752,9 +704,7 @@ def procura_preco_cds() -> None:
         )
     else:
         accrual_start_date = from_datetime(
-            aba_cashflow_CDS.range("accrual_start_date_CLN")
-            .options(dates=dt.date)
-            .value
+            aba_cashflow_CDS.range("accrual_start_date_CLN").options(dates=dt.date).value
         )
 
     # premio do CDS de mercado - valor em moeda do up-front-cash
@@ -814,9 +764,7 @@ def procura_preco_cds() -> None:
         # verifica se o resultado foi encontrado
         if resultado_root.success:
             # retorna o spread do CDS em bps = % * 10000
-            aba_cashflow_CDS.range("spread_embutido_CLN").value = (
-                resultado_root.x[0] * 10000
-            )
+            aba_cashflow_CDS.range("spread_embutido_CLN").value = resultado_root.x[0] * 10000
             # retorna o premio do CDS em moeda
             aba_cashflow_CDS.range("premio_CDS_embutido_CLN").value = f_premio_cds(
                 resultado_root.x[0],
@@ -838,18 +786,16 @@ def procura_preco_cds() -> None:
         # nao achou nenhuma raiz
         else:
             # coloca a mensagem de erro
-            aba_cashflow_CDS.range("spread_embutido_CLN").value = (
-                f"Error: no solution found. {resultado_root.message}"
-            )
+            aba_cashflow_CDS.range(
+                "spread_embutido_CLN"
+            ).value = f"Error: no solution found. {resultado_root.message}"
             # apaga o premio do CDS
             aba_cashflow_CDS.range("premio_CDS_embutido_CLN").clear_contents()
 
     # deu algum erro esperado na busca da raiz / nos calculos numericos
     except (TypeError, ValueError, RuntimeError, ZeroDivisionError, OverflowError) as e:
         linha_debug = ut.print_debug("debug", linha_debug, f"error: {e}", verbal_debug)
-        aba_cashflow_CDS.range("spread_embutido_CLN").value = (
-            "Error: no solution found. See debug."
-        )
+        aba_cashflow_CDS.range("spread_embutido_CLN").value = "Error: no solution found. See debug."
         # apaga o premio do CDS
         aba_cashflow_CDS.range("premio_CDS_embutido_CLN").clear_contents()
 
