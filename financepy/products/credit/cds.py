@@ -3,7 +3,7 @@
 ##############################################################################
 
 # from typing import Union
-import datetime as dt
+# OLD: import datetime as dt
 from copy import deepcopy
 import numpy as np
 
@@ -886,15 +886,15 @@ class CDS:
         # para cada fluxo, traz a valor presente pela curva
         for it in range(num_flows):
             # dado do cupom
-            dt = self.payment_dts[it]
+            date = self.payment_dts[it]
             # se a data do cupom for maior que o value date, entao adiciona os dados
-            if dt > value_dt:
+            if date > value_dt:
                 # cupom
                 flow = self.flows[it]
                 # discount factor
-                z = issuer_curve.df(dt)
+                z = issuer_curve.df(date)
                 # survival probability
-                q = issuer_curve.survival_prob(dt)
+                q = issuer_curve.survival_prob(date)
                 # adiciona os dados na lista texto
                 soma_npv += flow * z * q
         # retorna o NPV total
@@ -1144,19 +1144,19 @@ class CDS:
         print("PAYMENT_DT      YEAR_FRAC      PAYMENT           DF       SURV_PROB      NPV")
 
         for it in range(num_flows):
-            dt = self.payment_dts[it]
+            date = self.payment_dts[it]
 
-            if dt > value_dt:
+            if date > value_dt:
                 acc_factor = self.accrual_factors[it]
                 flow = self.flows[it]
-                z = issuer_curve.df(dt)
-                q = issuer_curve.survival_prob(dt)
+                z = issuer_curve.df(date)
+                q = issuer_curve.survival_prob(date)
                 print(
-                    f"{dt!s:>15} {acc_factor:>10.6f} {flow:>12.2f} "
+                    f"{date!s:>15} {acc_factor:>10.6f} {flow:>12.2f} "
                     f"{z:>12.6f} {q:>12.6f} {flow * z * q:>12.2f}"
                     # OLD format:
                     # "%15s %10.6f %12.2f %12.6f %12.6f %12.2f"
-                    # % (dt, acc_factor, flow, z, q, flow * z * q)
+                    # % (date, acc_factor, flow, z, q, flow * z * q)
                 )
 
     # by HH ####################################################################
@@ -1172,17 +1172,17 @@ class CDS:
         cash_flows = []
 
         for it in range(num_flows):
-            dt = self.payment_dts[it]
+            date = self.payment_dts[it]
             # if the payment date is after the valuation date, we add the cash flow information
             # to the array
-            if dt > value_dt:
+            if date > value_dt:
                 # fluxo financeiro
                 flow = self.flows[it]
                 # discoun factor
-                z = issuer_curve.df(dt)
+                z = issuer_curve.df(date)
                 # survival probability
-                q = issuer_curve.survival_prob(dt)
-                cash_flows.append((dt.datetime(), flow, z, q))
+                q = issuer_curve.survival_prob(date)
+                cash_flows.append((date.datetime(), flow, z, q))
 
         return np.rec.fromrecords(
             cash_flows,
@@ -1206,25 +1206,25 @@ class CDS:
 
         for it in range(num_flows):
             # dado do cupom
-            dt = self.payment_dts[it]
+            date = self.payment_dts[it]
             # se a data do cupom for maior que o value date ou se full_flow for True, entao
             # adiciona os dados
-            if full_flow or dt > value_dt:
+            if full_flow or date > value_dt:
                 # fracao de ano
                 acc_factor = self.accrual_factors[it]
                 # fluxo financeiro
                 flow = self.flows[it]
                 # discoun factor
-                z = issuer_curve.df(dt)
+                z = issuer_curve.df(date)
                 # survival probability
-                q = issuer_curve.survival_prob(dt)
+                q = issuer_curve.survival_prob(date)
                 # adiciona os dados na lista texto
                 texto.append(
-                    f"{dt!s:>15} {acc_factor:>10.6f} {flow:>12.2f} "
+                    f"{date!s:>15} {acc_factor:>10.6f} {flow:>12.2f} "
                     f"{z:>12.6f} {q:>12.6f} {flow * z * q:>12.2f}"
                     # OLD format:
                     # "%15s %10.6f %12.2f %12.6f %12.6f %12.2f"
-                    # % (dt, acc_factor, flow, z, q, flow * z * q)
+                    # % (date, acc_factor, flow, z, q, flow * z * q)
                 )
         # retorna a tabela com os dados de cada fluxo do CDS
         return texto
